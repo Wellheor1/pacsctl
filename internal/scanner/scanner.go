@@ -2,6 +2,7 @@ package scanner
 
 import (
 	"context"
+	"net/netip"
 )
 
 var defaultPorts = []int{22, 80, 443, 8042, 4242, 104, 11112}
@@ -28,4 +29,20 @@ func ScanSubnetWithContext(ctx context.Context, cidr string) ([]HostResult, erro
 		}
 	}
 	return results, nil
+}
+
+func scanHost(ctx context.Context, ip netip.Addr) (HostResult, bool) {
+	var openPorts []PortResult
+	for _, port := range defaultPorts {
+		if err := ctx.Err(); err != nil {
+			break
+		}
+		if probeTCP(ctx, ip, port) {
+			openPorts = append(openPorts, PortResult{Port: port, Open: true})
+		}
+	}
+	if len(openPorts) == 0 {
+		return HostResult{}, false
+	}
+	return HostResult{IP: ip, Ports: openPorts}, true
 }

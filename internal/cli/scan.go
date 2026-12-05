@@ -1,11 +1,13 @@
 package cli
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"net/netip"
 	"os"
 	"pacsctl/internal/scanner"
+	"time"
 )
 
 const (
@@ -28,7 +30,10 @@ func runScan(arguments []string) int {
 		return ExitUsageError
 	}
 
-	results, err := scanner.ScanSubnet(options.subnet)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+
+	results, err := scanner.ScanSubnetWithContext(ctx, options.subnet)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return ExitError
