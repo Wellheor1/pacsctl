@@ -1,0 +1,20 @@
+# Minimal set for a small CLI; run: golangci-lint run (optional locally / CI)
+run:
+  timeout: 5m
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+
+linters-settings:
+  staticcheck:
+    checks: ["all", "-ST1000"] # ST1000: package comment; not required yet
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters: [errcheck]

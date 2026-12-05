@@ -1,13 +1,27 @@
-# Default ignored files
-/shelf/
-/workspace.xml
-# Markdown personal settings
-/markdown.xml
-# Editor-based HTTP Client requests
-/httpRequests/
-# Ignored default folder with query files
-/queries/
-# Datasource local storage ignored files
-/dataSources/
-/dataSources.local.xml
-.idea
+# Binaries
+/bin/
+/pacsctl
+*.exe
+*.test
+
+# Coverage
+coverage.out
+coverage/
+
+# Dependencies
+/vendor/
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+
+# Local env and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Local scan output (optional naming)
+*-inventory.local.json

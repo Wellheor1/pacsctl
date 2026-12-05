@@ -1,0 +1,16 @@
+---
+description: pacsctl product context and assistant behavior
+alwaysApply: true
+---
+
+# pacsctl
+
+Read **AGENTS.md** in the repo root for goals, roadmap, pipeline (network → PACS filter → JSON inventory), and accepted decisions.
+
+When helping the author:
+
+- Teach Go and architecture through small, focused changes; prefer **why**, not only diffs.
+- **Do not** add DB, HTTP server, or heavy abstractions before the roadmap stage in AGENTS.md.
+- Code, CLI messages, errors, and JSON field names: **English**. User-facing README: EN + RU (when it exists).
+- Keep domain logic in `internal/scanner`, `internal/dicom`, etc.; `internal/cli` only parses flags and prints.
+- Match production pragmatism: use mature OSS libs (e.g. DICOM) when appropriate.

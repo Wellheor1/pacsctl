@@ -1,0 +1,27 @@
+# IDE / OS noise (large, irrelevant to code)
+.idea/
+**/.idea/**
+.DS_Store
+**/.DS_Store
+
+# Build artifacts
+/bin/
+/dist/
+/pacsctl
+*.exe
+*.test
+*.out
+
+# Dependencies (when added)
+/vendor/
+
+# Coverage
+coverage/
+coverage.out
+
+# Local secrets and scans (do not index)
+.env
+.env.*
+*.pem
+*.key
+*-inventory.local.json

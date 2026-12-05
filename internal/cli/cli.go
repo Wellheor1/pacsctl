@@ -24,7 +24,7 @@ func Run(arguments []string) int {
 	case "-v", "--version":
 		fmt.Println("0.0")
 	case scanCommand:
-		runScan(arguments[1:])
+		return runScan(arguments[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "unknown argument '%s'\n", firstArgument)
 		PrintUsage(os.Stderr)

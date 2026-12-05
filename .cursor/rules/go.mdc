@@ -1,0 +1,15 @@
+---
+description: Go style and layout for pacsctl
+globs: "**/*.go"
+alwaysApply: false
+---
+
+# Go conventions
+
+- Layout: `cmd/` = `main` only; packages under `internal/`.
+- Return errors from libraries; wrap with `%w`. CLI maps errors to stderr and exit codes (see `internal/cli`).
+- Use `context.Context` for network scans (timeouts, cancel).
+- Tests: table-driven `*_test.go`; no live wide subnet scans in CI.
+- Format: `gofmt` / `go fmt ./...`. Lint: `make lint` or `golangci-lint run` if installed.
+- Interfaces when there are **two** real implementations (store, provider), not preemptively.
+- Prefer `net/netip` types (`netip.Addr`, `netip.Prefix`) for hosts and CIDR.
