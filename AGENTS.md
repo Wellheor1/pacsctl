@@ -24,7 +24,7 @@
 
 - **Сейчас**: без постоянного хранилища; достаточно stdout и подготовки модели под файл.
 - **Первый формат**: **JSON-файл** — основной артефакт после discovery (список PACS для дальнейших команд).
-- **Дефолтные пути (hardcoded, см. `internal/datadir`)**: каталог `var/`, scan → `var/scan.json` (gitignore кроме `var/README.md`); образец — `examples/scan.v1.json`. **TODO(config):** вынести в настройки / `PACSCTL_DATA_DIR`.
+- **Дефолтные пути (hardcoded, см. `internal/config`)**: каталог `var/`, scan → `var/scan.json` (gitignore кроме `var/README.md`); образец — `examples/scan.v1.json`. **TODO(config):** вынести в настройки / `PACSCTL_DATA_DIR`.
 - **Позже**: настраиваемый backend (**SQLite**, **PostgreSQL**, …) через абстракцию store; JSON остаётся вариантом export/import.
 - Единая модель «хост / сервис / провайдер / последний опрос» — отделить от CLI-вывода.
 
@@ -96,9 +96,9 @@ internal/scanner/tcp.go      → пустой файл (TCP-probe планиру
 
 ### Коды выхода (`internal/cli`)
 
-- `0` — успех  
-- `1` — ошибка выполнения  
-- `2` — ошибка usage / аргументов  
+- `0` — успех
+- `1` — ошибка выполнения
+- `2` — ошибка usage / аргументов
 
 ### Модуль Go
 

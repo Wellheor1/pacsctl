@@ -1,14 +1,13 @@
 package cli
 
 import (
+	"pacsctl/internal/config"
 	"path/filepath"
-
-	"pacsctl/internal/datadir"
 )
 
-func resolveScanOutputPath(userOutputFile string) string {
+func resolveScanOutputPath(cfg config.Config, userOutputFile string) string {
 	if userOutputFile != "" {
 		return filepath.Clean(userOutputFile)
 	}
-	return datadir.ScanJSON
+	return cfg.ScanJSONPath()
 }

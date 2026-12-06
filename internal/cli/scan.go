@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net/netip"
 	"os"
-	"pacsctl/internal/datadir"
+	"pacsctl/internal/config"
 	"pacsctl/internal/inventory"
 	"pacsctl/internal/scanner"
 	"path/filepath"
@@ -24,7 +24,13 @@ type scanOptions struct {
 }
 
 func runScan(arguments []string) int {
-	options, err := parseScanArguments(arguments)
+	cfg, err := config.Load()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return ExitError
+	}
+
+	options, err := parseScanArguments(arguments, cfg)
 	if err != nil {
 		return ExitUsageError
 	}
@@ -34,7 +40,7 @@ func runScan(arguments []string) int {
 		fmt.Fprintln(os.Stderr, err)
 		return ExitUsageError
 	}
-	outputFilePath := resolveScanOutputPath(options.outputFile)
+	outputFilePath := resolveScanOutputPath(cfg, options.outputFile)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
@@ -55,13 +61,13 @@ func runScan(arguments []string) int {
 	return ExitOK
 }
 
-func parseScanArguments(arguments []string) (scanOptions, error) {
+func parseScanArguments(arguments []string, cfg config.Config) (scanOptions, error) {
 	flagSet := flag.NewFlagSet(scanCommand, flag.ContinueOnError)
 	flagSet.SetOutput(os.Stderr)
 
 	var options scanOptions
 	flagSet.StringVar(&options.subnet, flagSubnet, "", "subnet to scan")
-	flagSet.StringVar(&options.outputFile, flagOutputFile, "", "JSON output path (default: "+datadir.ScanJSON+")")
+	flagSet.StringVar(&options.outputFile, flagOutputFile, "", "JSON output path (default: "+cfg.ScanJSONPath()+")")
 
 	if err := flagSet.Parse(arguments); err != nil {
 		return scanOptions{}, err
