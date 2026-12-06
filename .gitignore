@@ -23,5 +23,9 @@ coverage/
 *.pem
 *.key
 
-# Local scan output (optional naming)
+# Local runtime data (see var/README.md)
+/var/*
+!/var/README.md
+
+# Ad-hoc local outputs
 *-inventory.local.json

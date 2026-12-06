@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"pacsctl/internal/scanner"
+	"path/filepath"
 	"time"
 )
 
@@ -40,7 +41,13 @@ func WriteScanJSON(path, subnet string, results []scanner.HostResult) error {
 	if err != nil {
 		return fmt.Errorf("encode scan json: %w", err)
 	}
-	if err = os.WriteFile(path, data, 0644); err != nil {
+	dir := filepath.Dir(path)
+	if dir != "." {
+		if err = os.MkdirAll(dir, 0o755); err != nil {
+			return fmt.Errorf("create output directory: %w", err)
+		}
+	}
+	if err = os.WriteFile(path, data, 0o644); err != nil {
 		return fmt.Errorf("write scan json: %w", err)
 	}
 	return nil

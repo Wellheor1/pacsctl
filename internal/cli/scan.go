@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/netip"
 	"os"
+	"pacsctl/internal/datadir"
 	"pacsctl/internal/inventory"
 	"pacsctl/internal/scanner"
 	"path/filepath"
@@ -60,7 +61,7 @@ func parseScanArguments(arguments []string) (scanOptions, error) {
 
 	var options scanOptions
 	flagSet.StringVar(&options.subnet, flagSubnet, "", "subnet to scan")
-	flagSet.StringVar(&options.outputFile, flagOutputFile, "", "JSON output-file path (default: auto)")
+	flagSet.StringVar(&options.outputFile, flagOutputFile, "", "JSON output path (default: "+datadir.ScanJSON+")")
 
 	if err := flagSet.Parse(arguments); err != nil {
 		return scanOptions{}, err
