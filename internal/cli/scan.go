@@ -18,23 +18,17 @@ const (
 )
 
 type scanOptions struct {
-	subnet     string
-	outputFile string
+	subnet         string
+	outputFilePath string
 }
 
 func runScan(deps Deps, arguments []string) int {
 	log := deps.Logger.With("cmd", "scan")
-	options, err := parseScanArguments(arguments, deps.Config)
+	options, err := buildScanOptions(arguments, deps.Config)
 	if err != nil {
+		log.Error("failed to build options", "error", err)
 		return ExitUsageError
 	}
-
-	err = validateScanOptions(options)
-	if err != nil {
-		log.Error("Invalid options", "error", err)
-		return ExitUsageError
-	}
-	outputFilePath := resolveScanOutputPath(deps.Config, options.outputFile)
 
 	ctx, cancel := context.WithTimeout(context.Background(), deps.Config.ScanTimeout)
 	defer cancel()
@@ -47,14 +41,31 @@ func runScan(deps Deps, arguments []string) int {
 		return ExitError
 	}
 
-	if err = inventory.WriteScanJSON(outputFilePath, options.subnet, results); err != nil {
+	if err = inventory.WriteScanJSON(options.outputFilePath, options.subnet, results); err != nil {
 		log.Error("Error writing scan results", "error", err)
 		return ExitError
 	}
 
-	log.Info("Wrote inventory", "path", outputFilePath, "hosts", len(results))
+	log.Info("Wrote inventory", "path", options.outputFilePath, "hosts", len(results))
 	printScanResults(results)
 	return ExitOK
+}
+
+func buildScanOptions(arguments []string, cfg config.Config) (scanOptions, error) {
+	options, err := parseScanArguments(arguments, cfg)
+	if err != nil {
+		return scanOptions{}, fmt.Errorf("parse arguments: %w", err)
+	}
+
+	err = validateScanOptions(options)
+	if err != nil {
+		return scanOptions{}, fmt.Errorf("validate arguments: %w", err)
+	}
+	outputFilePath := resolveScanOutputPath(cfg, options.outputFilePath)
+	return scanOptions{
+		subnet:         options.subnet,
+		outputFilePath: outputFilePath,
+	}, nil
 }
 
 func parseScanArguments(arguments []string, cfg config.Config) (scanOptions, error) {
@@ -63,7 +74,7 @@ func parseScanArguments(arguments []string, cfg config.Config) (scanOptions, err
 
 	var options scanOptions
 	flagSet.StringVar(&options.subnet, flagSubnet, "", "subnet to scan")
-	flagSet.StringVar(&options.outputFile, flagOutputFile, "", "JSON output path (default: "+cfg.ScanJSONPath()+")")
+	flagSet.StringVar(&options.outputFilePath, flagOutputFile, "", "JSON output path (default: "+cfg.ScanJSONPath()+")")
 
 	if err := flagSet.Parse(arguments); err != nil {
 		return scanOptions{}, err
@@ -79,10 +90,10 @@ func validateScanOptions(options scanOptions) error {
 		return fmt.Errorf("scan: invalid --subnet: %w", err)
 	}
 
-	if options.outputFile == "" {
+	if options.outputFilePath == "" {
 		return nil
 	}
-	path := filepath.Clean(options.outputFile)
+	path := filepath.Clean(options.outputFilePath)
 	if filepath.Ext(path) != ".json" {
 		return fmt.Errorf("scan: --output-file must be a .json file")
 	}
