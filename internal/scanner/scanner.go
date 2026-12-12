@@ -2,15 +2,32 @@ package scanner
 
 import (
 	"context"
+	"log/slog"
 	"net/netip"
 	"sync"
+	"time"
 )
 
-var defaultPorts = []int{22, 8042, 4242, 104, 11112}
+type Scanner struct {
+	Logger      *slog.Logger
+	Ports       []int
+	Workers     int
+	dialTimeout time.Duration
+}
 
-const defaultWorkers = 50
+func NewScanner(logger *slog.Logger, workers int, ports []int, dialTimeout time.Duration) *Scanner {
+	if workers < 1 {
+		workers = 50
+	}
+	return &Scanner{
+		Logger:      logger,
+		Workers:     workers,
+		Ports:       ports,
+		dialTimeout: dialTimeout,
+	}
+}
 
-func ScanSubnetParallel(ctx context.Context, cidr string) ([]HostResult, error) {
+func (s *Scanner) ScanSubnetParallel(ctx context.Context, cidr string) ([]HostResult, error) {
 	ips, err := expandCIDR(cidr)
 	if err != nil {
 		return nil, err
@@ -21,24 +38,22 @@ func ScanSubnetParallel(ctx context.Context, cidr string) ([]HostResult, error) 
 
 	jobs := make(chan netip.Addr)
 
-	results := make(chan HostResult, defaultWorkers)
+	results := make(chan HostResult, s.Workers)
 
 	var wg sync.WaitGroup
 
-	for range defaultWorkers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range s.Workers {
+		wg.Go(func() {
 			for ip := range jobs {
 				if err := ctx.Err(); err != nil {
 					return
 				}
-				host, ok := scanHost(ctx, ip)
+				host, ok := s.scanHost(ctx, ip)
 				if ok {
 					results <- host
 				}
 			}
-		}()
+		})
 	}
 
 	go func() {
@@ -64,13 +79,13 @@ func ScanSubnetParallel(ctx context.Context, cidr string) ([]HostResult, error) 
 	return out, nil
 }
 
-func scanHost(ctx context.Context, ip netip.Addr) (HostResult, bool) {
+func (s *Scanner) scanHost(ctx context.Context, ip netip.Addr) (HostResult, bool) {
 	var openPorts []int
-	for _, port := range defaultPorts {
+	for _, port := range s.Ports {
 		if err := ctx.Err(); err != nil {
 			break
 		}
-		if probeTCP(ctx, ip, port) {
+		if probeTCP(ctx, ip, port, s.dialTimeout) {
 			openPorts = append(openPorts, port)
 		}
 	}

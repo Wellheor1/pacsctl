@@ -10,7 +10,6 @@ import (
 	"pacsctl/internal/inventory"
 	"pacsctl/internal/scanner"
 	"path/filepath"
-	"time"
 )
 
 const (
@@ -23,40 +22,37 @@ type scanOptions struct {
 	outputFile string
 }
 
-func runScan(arguments []string) int {
-	cfg, err := config.Load()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return ExitError
-	}
-
-	options, err := parseScanArguments(arguments, cfg)
+func runScan(deps Deps, arguments []string) int {
+	log := deps.Logger.With("cmd", "scan")
+	options, err := parseScanArguments(arguments, deps.Config)
 	if err != nil {
 		return ExitUsageError
 	}
 
 	err = validateScanOptions(options)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		log.Error("Invalid options", "error", err)
 		return ExitUsageError
 	}
-	outputFilePath := resolveScanOutputPath(cfg, options.outputFile)
+	outputFilePath := resolveScanOutputPath(deps.Config, options.outputFile)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), deps.Config.ScanTimeout)
 	defer cancel()
 
-	results, err := scanner.ScanSubnetParallel(ctx, options.subnet)
+	sc := scanner.NewScanner(log, deps.Config.ScanWorkers, deps.Config.ScanPorts, deps.Config.ScanDialTimeout)
+
+	results, err := sc.ScanSubnetParallel(ctx, options.subnet)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		log.Error("Scan failed", "error", err)
 		return ExitError
 	}
 
 	if err = inventory.WriteScanJSON(outputFilePath, options.subnet, results); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		log.Error("Error writing scan results", "error", err)
 		return ExitError
 	}
 
-	fmt.Fprintf(os.Stderr, "wrote %s (%d hosts)\n", outputFilePath, len(results))
+	log.Info("Wrote inventory", "path", outputFilePath, "hosts", len(results))
 	printScanResults(results)
 	return ExitOK
 }

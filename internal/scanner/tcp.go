@@ -8,9 +8,9 @@ import (
 	"time"
 )
 
-func probeTCP(ctx context.Context, ip netip.Addr, port int) bool {
+func probeTCP(ctx context.Context, ip netip.Addr, port int, dialTimeout time.Duration) bool {
 	address := net.JoinHostPort(ip.String(), strconv.Itoa(port))
-	dialer := net.Dialer{Timeout: 2 * time.Second}
+	dialer := net.Dialer{Timeout: dialTimeout}
 	conn, err := dialer.DialContext(ctx, "tcp", address)
 	if err != nil {
 		return false
