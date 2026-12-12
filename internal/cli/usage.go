@@ -8,5 +8,5 @@ import (
 const usageText = "Usage: pacsctl [command] [arguments]"
 
 func PrintUsage(writer io.Writer) {
-	fmt.Fprintln(writer, usageText)
+	_, _ = fmt.Fprintln(writer, usageText)
 }
