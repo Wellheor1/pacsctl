@@ -30,10 +30,10 @@ func Run(arguments []string, deps Deps) int {
 		PrintUsage(os.Stdout)
 	case "-v", "--version":
 		fmt.Println("0.0")
-	case scanCommand:
-		return runScan(deps, arguments[1:])
+	case discoverCommand:
+		return runDiscover(deps, arguments[1:])
 	default:
-		fmt.Fprintf(os.Stderr, "unknown argument '%s'\n", firstArgument)
+		_, _ = fmt.Fprintf(os.Stderr, "unknown argument '%s'\n", firstArgument)
 		PrintUsage(os.Stderr)
 		return ExitUsageError
 	}

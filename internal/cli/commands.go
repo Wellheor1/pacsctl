@@ -1,5 +1,5 @@
 package cli
 
 const (
-	scanCommand = "scan"
+	discoverCommand = "discover"
 )
